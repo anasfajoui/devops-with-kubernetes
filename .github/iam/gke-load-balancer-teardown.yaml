@@ -1,0 +1,51 @@
+title: GKE load balancer teardown
+description: List load balancing resources, delete verified leftovers, and wait for Compute operations.
+stage: GA
+includedPermissions:
+  - compute.addresses.delete
+  - compute.addresses.list
+  - compute.backendServices.delete
+  - compute.backendServices.list
+  - compute.firewalls.delete
+  - compute.firewalls.list
+  - compute.forwardingRules.delete
+  - compute.forwardingRules.list
+  - compute.globalAddresses.delete
+  - compute.globalAddresses.list
+  - compute.globalForwardingRules.delete
+  - compute.globalForwardingRules.list
+  - compute.globalNetworkEndpointGroups.delete
+  - compute.globalNetworkEndpointGroups.list
+  - compute.globalOperations.get
+  - compute.healthChecks.delete
+  - compute.healthChecks.list
+  - compute.httpHealthChecks.delete
+  - compute.httpHealthChecks.list
+  - compute.httpsHealthChecks.delete
+  - compute.httpsHealthChecks.list
+  - compute.networkEndpointGroups.delete
+  - compute.networkEndpointGroups.list
+  - compute.regionBackendServices.delete
+  - compute.regionBackendServices.list
+  - compute.regionHealthChecks.delete
+  - compute.regionHealthChecks.list
+  - compute.regionNetworkEndpointGroups.delete
+  - compute.regionNetworkEndpointGroups.list
+  - compute.regionOperations.get
+  - compute.regionTargetHttpProxies.delete
+  - compute.regionTargetHttpProxies.list
+  - compute.regionTargetHttpsProxies.delete
+  - compute.regionTargetHttpsProxies.list
+  - compute.regionUrlMaps.delete
+  - compute.regionUrlMaps.list
+  - compute.targetGrpcProxies.delete
+  - compute.targetGrpcProxies.list
+  - compute.targetHttpProxies.delete
+  - compute.targetHttpProxies.list
+  - compute.targetHttpsProxies.delete
+  - compute.targetHttpsProxies.list
+  - compute.targetPools.delete
+  - compute.targetPools.list
+  - compute.urlMaps.delete
+  - compute.urlMaps.list
+  - compute.zoneOperations.get

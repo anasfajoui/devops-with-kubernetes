@@ -47,7 +47,8 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
 
-      - name: Delete GKE cluster
+      - name: Check for GKE cluster
+        id: cluster
         run: |
           existing_cluster="$(gcloud container clusters list \
             --project "$PROJECT_ID" \
@@ -55,14 +56,30 @@ jobs:
             --filter "name=$GKE_CLUSTER" \
             --format 'value(name)')"
 
-          if [[ -n "$existing_cluster" ]]; then
-            gcloud container clusters delete "$GKE_CLUSTER" \
-              --project "$PROJECT_ID" \
-              --zone "$GKE_LOCATION" \
-              --quiet
-          else
+          echo "name=$existing_cluster" >> "$GITHUB_OUTPUT"
+          if [[ -z "$existing_cluster" ]]; then
             echo "Cluster $GKE_CLUSTER is already absent"
           fi
+
+      - name: Get GKE credentials
+        if: steps.cluster.outputs.name != ''
+        uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER }}
+          project_id: ${{ env.PROJECT_ID }}
+          location: ${{ env.GKE_LOCATION }}
+
+      - name: Remove load balancers and wait for GCP cleanup
+        if: steps.cluster.outputs.name != ''
+        run: python3 -u .github/scripts/delete-load-balancers.py
+
+      - name: Delete GKE cluster
+        if: steps.cluster.outputs.name != ''
+        run: |
+          gcloud container clusters delete "$GKE_CLUSTER" \
+            --project "$PROJECT_ID" \
+            --zone "$GKE_LOCATION" \
+            --quiet
 
       - name: Delete application images
         run: |
