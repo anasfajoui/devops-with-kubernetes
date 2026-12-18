@@ -1,11 +1,13 @@
 title: GKE load balancer teardown
-description: List load balancing resources, delete verified leftovers, and wait for Compute operations.
+description: Remove GKE load balancers and detached persistent disks and wait for Compute operations.
 stage: GA
 includedPermissions:
   - compute.addresses.delete
   - compute.addresses.list
   - compute.backendServices.delete
   - compute.backendServices.list
+  - compute.disks.delete
+  - compute.disks.list
   - compute.firewalls.delete
   - compute.firewalls.list
   - compute.forwardingRules.delete
@@ -23,6 +25,7 @@ includedPermissions:
   - compute.httpHealthChecks.list
   - compute.httpsHealthChecks.delete
   - compute.httpsHealthChecks.list
+  - compute.instances.use
   - compute.networkEndpointGroups.delete
   - compute.networkEndpointGroups.list
   - compute.regionBackendServices.delete
