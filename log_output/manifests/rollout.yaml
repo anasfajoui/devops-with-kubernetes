@@ -56,6 +56,11 @@ spec:
                 configMapKeyRef:
                   name: log-output-config
                   key: PING_PONG_URL
+            - name: GREETER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: log-output-config
+                  key: GREETER_URL
           ports:
             - name: http
               containerPort: 3000

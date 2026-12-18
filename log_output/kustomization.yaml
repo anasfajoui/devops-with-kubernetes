@@ -10,6 +10,7 @@ resources:
 - manifests/gateway.yaml
 - manifests/route.yaml
 - ../ping_pong/
+- ../greeter/
 images:
 - name: LOG/READER
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/log-output-reader

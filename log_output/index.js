@@ -9,6 +9,7 @@ const INFORMATION_FILE_PATH =
   process.env.INFORMATION_FILE_PATH || '/config/information.txt'
 const MESSAGE = process.env.MESSAGE || ''
 const PING_PONG_URL = process.env.PING_PONG_URL || 'http://ping-pong-svc:80/pings'
+const GREETER_URL = process.env.GREETER_URL || 'http://greeter-svc:80/'
 
 const readPingPongCount = async () => {
   const response = await fetch(PING_PONG_URL, {
@@ -25,6 +26,21 @@ const readPingPongCount = async () => {
   }
 
   return value
+}
+
+const readGreeting = async () => {
+  try {
+    const response = await fetch(GREETER_URL, {
+      signal: AbortSignal.timeout(3_000),
+    })
+    if (!response.ok) {
+      throw new Error(`Greeter responded with status ${response.status}`)
+    }
+    return (await response.text()).trim()
+  } catch (error) {
+    console.error('Failed to fetch greeting:', error)
+    return 'unavailable'
+  }
 }
 
 app.use(async ctx => {
@@ -77,9 +93,17 @@ app.use(async ctx => {
   }
 
   try {
-    const pingPongs = await readPingPongCount()
+    const [pingPongs, greeting] = await Promise.all([
+      readPingPongCount(),
+      readGreeting(),
+    ])
     ctx.type = 'text/plain'
-    ctx.body = `file content: ${information}\nenv variable: MESSAGE=${MESSAGE}\n${fileContent || 'Log file is empty.\n'}Ping / Pongs: ${pingPongs}\n`
+    ctx.body =
+      `file content: ${information}\n` +
+      `env variable: MESSAGE=${MESSAGE}\n` +
+      (fileContent || 'Log file is empty.\n') +
+      `Ping / Pongs: ${pingPongs}\n` +
+      `Greetings: ${greeting}\n`
   } catch (error) {
     console.error(`Failed to fetch pong count from ${PING_PONG_URL}:`, error)
     ctx.status = 502

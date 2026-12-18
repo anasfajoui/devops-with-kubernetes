@@ -40,6 +40,7 @@ env:
   LOG_OUTPUT_WRITER_IMAGE: log-output-writer
   LOG_OUTPUT_READER_IMAGE: log-output-reader
   PING_PONG_IMAGE: ping-pong
+  GREETER_IMAGE: greeter
 
 jobs:
   ensure-cluster:
@@ -172,6 +173,9 @@ jobs:
           printf 'PING_PONG_IMAGE_TAG=%s/%s/%s/%s:%s-%s\n' \
             "$REGISTRY" "$PROJECT_ID" "$REPOSITORY" "$PING_PONG_IMAGE" \
             "$branch" "$GITHUB_SHA" >> "$GITHUB_ENV"
+          printf 'GREETER_IMAGE_TAG=%s/%s/%s/%s:%s-%s\n' \
+            "$REGISTRY" "$PROJECT_ID" "$REPOSITORY" "$GREETER_IMAGE" \
+            "$branch" "$GITHUB_SHA" >> "$GITHUB_ENV"
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
@@ -245,6 +249,15 @@ jobs:
           push: true
           provenance: false
           tags: ${{ env.PING_PONG_IMAGE_TAG }}
+
+      - name: Build and push Greeter image
+        if: env.BUILD_EXERCISES == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: ./greeter
+          push: true
+          provenance: false
+          tags: ${{ env.GREETER_IMAGE_TAG }}
 
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
@@ -387,6 +400,36 @@ jobs:
             apply_secret ping_pong "$EXERCISES_NAMESPACE"
           fi
 
+      - name: Install Istio ambient on GKE
+        if: env.BUILD_EXERCISES == 'true'
+        working-directory: ${{ runner.temp }}
+        env:
+          ISTIO_VERSION: '1.32.2'
+        run: |
+          release="https://github.com/istio/istio/releases/download/$ISTIO_VERSION"
+          archive="istioctl-$ISTIO_VERSION-linux-amd64.tar.gz"
+          curl -fsSLO --retry 3 "$release/$archive"
+          curl -fsSLO --retry 3 "$release/$archive.sha256"
+          sha256sum --check "$archive.sha256"
+          tar -xzf "$archive"
+
+          ./istioctl install --skip-confirmation \
+            --set profile=ambient \
+            --set values.global.platform=gke
+
+      - name: Enroll the exercises namespace and deploy its waypoint
+        if: env.BUILD_EXERCISES == 'true'
+        run: |
+          kubectl label namespace "$EXERCISES_NAMESPACE" istio.io/dataplane-mode=ambient --overwrite
+          "$RUNNER_TEMP/istioctl" waypoint apply \
+            --namespace "$EXERCISES_NAMESPACE" --enroll-namespace --wait
+
+      - name: Deploy Kiali with the existing Prometheus server
+        if: env.BUILD_EXERCISES == 'true'
+        run: |
+          kubectl apply -f "$GITHUB_WORKSPACE/istio/manifests/kiali.yaml"
+          kubectl -n istio-system rollout status deployment/kiali --timeout=5m
+
       - name: Check out the branch for manifest updates
         uses: actions/checkout@v6
         with:
@@ -417,7 +460,7 @@ jobs:
           fi
           git add -- "$app"
 
-      - name: Update Log Output and Ping Pong manifests
+      - name: Update Log Output, Ping Pong and Greeter manifests
         if: env.BUILD_EXERCISES == 'true'
         working-directory: manifest-updates
         run: |
@@ -430,8 +473,12 @@ jobs:
             cd ping_pong
             kustomize edit set image "PING/PONG=$PING_PONG_IMAGE_TAG"
           )
+          (
+            cd greeter
+            kustomize edit set image "GREETER/IMAGE=$GREETER_IMAGE_TAG"
+          )
           kustomize build log_output > /dev/null
-          git add -- log_output/kustomization.yaml ping_pong/kustomization.yaml
+          git add -- log_output/kustomization.yaml ping_pong/kustomization.yaml greeter/kustomization.yaml
 
       - name: Commit manifests for Argo CD
         working-directory: manifest-updates
@@ -448,7 +495,7 @@ jobs:
         working-directory: manifest-updates
         run: kubectl apply -f "the_project/manifests/argocd/$TODO_ENVIRONMENT.yaml"
 
-      - name: Apply the Log Output and Ping Pong Application
+      - name: Apply the Log Output, Ping Pong and Greeter Application
         if: github.ref == 'refs/heads/main' && env.BUILD_EXERCISES == 'true'
         working-directory: manifest-updates
         run: kubectl apply -f log_output/manifests/argocd/application.yaml
