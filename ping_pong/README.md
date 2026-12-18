@@ -6,18 +6,18 @@
 - `GET /pings` returns the current count for the Log Output application.
 - `GET /readyz` returns `200` when a fresh PostgreSQL `SELECT 1` succeeds, or `503` when the database cannot be reached or the query fails.
 
-The Gateway accepts `GET /pingpong` and rewrites its path to `/` before forwarding it to Ping Pong. Its health check uses `/pings`, so probes do not increment the counter.
+The Istio gateway rewrites `GET /pingpong` to `GET /` before forwarding it to Ping Pong. Kubernetes checks readiness at `/readyz`, which leaves the counter unchanged.
 
 ### Deployment
 
-The workflow creates the shared `log-output` Argo CD Application on a push to `main`. It automatically syncs Ping-pong and its PostgreSQL StatefulSet to the `exercises` namespace alongside Log Output. [Log Output deployment](../log_output/README.md#deployment)
+On a push to `main`, the workflow applies the shared `ping-pong` Argo CD Application. It syncs Ping Pong and its PostgreSQL StatefulSet to the `exercises` namespace alongside [Log Output](../log_output/README.md#deployment) and Greeter.
 
 ### Gateway address
 
-Wait for PostgreSQL and Ping-pong to start, then find the Gateway address:
+Find the shared Istio Gateway IP in the deployment summary or watch for it with kubectl.
 
 ```bash
-kubectl -n exercises get gateway log-output-ping-pong-gateway --watch
+kubectl -n exercises get gateways.gateway.networking.k8s.io log-output-ping-pong-ingress --watch
 ```
 
 The app should be available at `http://<GATEWAY_ADDRESS>/pingpong` once the IP address is assigned.

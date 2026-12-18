@@ -5,7 +5,7 @@ metadata:
   name: log-output-route
 spec:
   parentRefs:
-    - name: log-output-ping-pong-gateway
+    - name: log-output-ping-pong-ingress
   rules:
     - matches:
         - path:

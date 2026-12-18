@@ -11,7 +11,7 @@
 
 ### Deployment
 
-On a push to `main`, the workflow builds the Log Output reader, writer and Ping-pong images, pushes them to the registry, and commits their tags. It provisions the Ping-pong database Secret from SOPS and applies the `log-output` Argo CD Application. [Release application workflow](../.github/workflows/main.yml)
+On a push to `main`, the [release workflow](../.github/workflows/main.yml) builds the Log Output, Ping Pong and Greeter images, pushes them to the registry, and commits their tags. It provisions the Ping Pong database Secret from SOPS and applies the shared `ping-pong` Argo CD Application.
 
 To view the Application, open the Argo CD HTTPS address in the workflow summary and select **ping-pong** after signing in. For the first sign-in, use `admin` and retrieve the initial password with your kubectl context set to the GKE cluster.
 
@@ -21,10 +21,10 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o go-template='{{.data
 
 ### Gateway address
 
-Find the Gateway address:
+Istio manages the shared Gateway for Log Output and Ping Pong. The release workflow reports its public IP in the deployment summary. You can also watch for it with kubectl.
 
 ```bash
-kubectl -n exercises get gateway log-output-ping-pong-gateway --watch
+kubectl -n exercises get gateways.gateway.networking.k8s.io log-output-ping-pong-ingress --watch
 ```
 
-The app should be available at `http://<GATEWAY_ADDRESS>/` once the IP address is assigned.
+The Gateway routes `http://<GATEWAY_ADDRESS>/` to `log-output-svc` and `http://<GATEWAY_ADDRESS>/pingpong` to `ping-pong-svc`. Both Services use `ClusterIP`.

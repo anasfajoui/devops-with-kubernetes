@@ -8,7 +8,6 @@ resources:
 - manifests/analysis-template.yaml
 - manifests/rollout.yaml
 - manifests/service.yaml
-- manifests/healthcheckpolicy.yaml
 - manifests/route.yaml
 images:
 - name: PING/PONG

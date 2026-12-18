@@ -416,6 +416,8 @@ jobs:
           ./istioctl install --skip-confirmation \
             --set profile=ambient \
             --set values.global.platform=gke
+          kubectl wait --for=create gatewayclass.gateway.networking.k8s.io/istio --timeout=2m
+          kubectl wait --for=condition=Accepted gatewayclass.gateway.networking.k8s.io/istio --timeout=2m
 
       - name: Enroll the exercises namespace and deploy its waypoint
         if: env.BUILD_EXERCISES == 'true'
@@ -536,9 +538,9 @@ jobs:
                   printf -- '- Todo App: [http://%s/](http://%s/)\n\n' "$ip" "$ip"
                   ;;
                 ping-pong)
-                  ip="$(wait_for_ip "$namespace" gateways.gateway.networking.k8s.io/log-output-ping-pong-gateway "$gateway_ip_filter")"
+                  ip="$(wait_for_ip "$namespace" gateways.gateway.networking.k8s.io/log-output-ping-pong-ingress "$gateway_ip_filter")"
                   printf '### Log Output and Ping Pong\n\nNamespace: `%s`\n\n' "$namespace"
-                  printf -- '- Gateway IP: `%s`\n' "$ip"
+                  printf -- '- Istio Gateway IP: `%s`\n' "$ip"
                   printf -- '- Log Output: [http://%s/](http://%s/)\n' "$ip" "$ip"
                   printf -- '- Ping Pong: [http://%s/pingpong](http://%s/pingpong)\n\n' "$ip" "$ip"
                   ;;

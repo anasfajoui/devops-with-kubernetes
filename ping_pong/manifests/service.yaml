@@ -4,10 +4,11 @@ metadata:
   namespace: exercises
   name: ping-pong-svc
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: ping-pong
   ports:
-    - port: 80
+    - name: http
+      port: 80
       protocol: TCP
       targetPort: http

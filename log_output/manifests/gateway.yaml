@@ -2,10 +2,13 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   namespace: exercises
-  name: log-output-ping-pong-gateway
+  name: log-output-ping-pong-ingress
 spec:
-  gatewayClassName: gke-l7-global-external-managed
+  gatewayClassName: istio
   listeners:
     - name: http
       protocol: HTTP
       port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same

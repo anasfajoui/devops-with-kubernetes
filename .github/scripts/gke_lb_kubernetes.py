@@ -55,7 +55,12 @@ def snapshot():
     installed = {line.rsplit("/", 1)[-1] for line in crds.splitlines()}
     gateways = set()
     for gateway in items(GATEWAY) if GATEWAY in installed else []:
-        if not gateway["spec"]["gatewayClassName"].startswith("gke-l7-"):
+        gateway_class = gateway["spec"]["gatewayClassName"]
+        # Istio recreates its LoadBalancer Service while the ingress Gateway exists.
+        if gateway_class == "istio" and gateway["metadata"]["name"] == "log-output-ping-pong-ingress":
+            track(gateway)
+            continue
+        if not gateway_class.startswith("gke-l7-"):
             continue
         track(gateway)
         namespace, name = identity(gateway).split("/")
