@@ -551,4 +551,10 @@ jobs:
             printf '\n### Prometheus\n\nNamespace: `monitoring`\n\n'
             printf 'Run:\n\n```sh\nkubectl port-forward svc/prom-prometheus-server -n monitoring 9090:80\n```\n\n'
             printf 'Then open [http://localhost:9090](http://localhost:9090).\n'
+            if [[ "$BUILD_EXERCISES" == "true" ]]; then
+              printf '\n### Kiali\n\n'
+              printf 'Run this locally with kubectl connected to the GKE cluster.\n\n'
+              printf '```sh\nkubectl port-forward -n istio-system svc/kiali 20001:20001\n```\n\n'
+              printf 'Keep the terminal open and visit [http://localhost:20001/kiali](http://localhost:20001/kiali). No login is required.\n'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

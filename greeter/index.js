@@ -1,6 +1,7 @@
 const http = require('node:http')
 
 const PORT = process.env.PORT || 8080
+const GREETER_VERSION = process.env.GREETER_VERSION || '1'
 
 const server = http.createServer((req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8')
@@ -18,7 +19,7 @@ const server = http.createServer((req, res) => {
     return
   }
 
-  res.end('Hello from version 1\n')
+  res.end(`Hello from version ${GREETER_VERSION}\n`)
 })
 
 server.listen(PORT, () => {

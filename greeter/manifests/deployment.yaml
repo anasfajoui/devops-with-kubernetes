@@ -17,6 +17,9 @@ spec:
       containers:
         - name: greeter
           image: GREETER/IMAGE
+          env:
+            - name: GREETER_VERSION
+              value: "1"
           ports:
             - name: http
               containerPort: 8080

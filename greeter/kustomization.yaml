@@ -3,7 +3,9 @@ kind: Kustomization
 
 resources:
 - manifests/deployment.yaml
+- manifests/deployment-v2.yaml
 - manifests/service.yaml
+- manifests/route.yaml
 
 images:
 - name: GREETER/IMAGE
