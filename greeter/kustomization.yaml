@@ -10,4 +10,4 @@ resources:
 images:
 - name: GREETER/IMAGE
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/greeter
-  newTag: main-abc396e3f2239b5b7decfecd84417c7319b2e2b4
+  newTag: main-952881ae0a9eed703861aa655b6c7e469174fc35
