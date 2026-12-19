@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wikipedia
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wikipedia
+  template:
+    metadata:
+      labels:
+        app: wikipedia
+    spec:
+      volumes:
+        - name: pages
+          emptyDir: {}
+      initContainers:
+        - name: download-kubernetes
+          image: curlimages/curl:8.12.1
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              curl -fsSL --retry 2 --max-time 60 \
+                --user-agent 'DWK-Wikipedia/1.0 (https://github.com/anasfajoui/devops-with-kubernetes)' \
+                --output /pages/index.html https://en.wikipedia.org/wiki/Kubernetes
+              test -s /pages/index.html
+          volumeMounts:
+            - name: pages
+              mountPath: /pages
+        - name: refresh-wikipedia
+          restartPolicy: Always
+          image: curlimages/curl:8.12.1
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              trap 'exit 0' TERM
+              while true; do
+                delay=$(awk 'BEGIN { srand(); print 300 + int(rand() * 601) }')
+                echo "Next update in $delay seconds"
+                sleep "$delay" &
+                wait "$!"
+
+                if curl -fsSL --retry 2 --max-time 60 \
+                  --user-agent 'DWK-Wikipedia/1.0 (https://github.com/anasfajoui/devops-with-kubernetes)' \
+                  --output /pages/.next https://en.wikipedia.org/wiki/Special:Random && test -s /pages/.next; then
+                  mv /pages/.next /pages/index.html
+                  echo "Updated index.html"
+                else
+                  rm -f /pages/.next
+                  echo "Download failed, keeping the current article" >&2
+                fi
+              done
+          volumeMounts:
+            - name: pages
+              mountPath: /pages
+      containers:
+        - name: nginx
+          image: nginx:stable-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: pages
+              mountPath: /usr/share/nginx/html
+              readOnly: true

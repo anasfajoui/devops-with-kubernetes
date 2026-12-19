@@ -502,7 +502,17 @@ jobs:
         working-directory: manifest-updates
         run: kubectl apply -f log_output/manifests/argocd/application.yaml
 
+      - name: Deploy Wikipedia
+        id: wikipedia
+        if: github.ref == 'refs/heads/main' && env.BUILD_EXERCISES == 'true'
+        run: |
+          kubectl create namespace wikipedia --dry-run=client -o yaml | kubectl apply -f -
+          kubectl -n wikipedia apply -k wikipedia
+          kubectl -n wikipedia rollout status deployment/wikipedia --timeout=5m
+
       - name: Deployment summary
+        env:
+          WIKIPEDIA_DEPLOYED: ${{ steps.wikipedia.outcome == 'success' }}
         run: |
           wait_for_ip() {
             local namespace="$1" resource="$2" filter="$3" ip
@@ -546,6 +556,12 @@ jobs:
                   ;;
               esac
             done <<< "$applications"
+            if [[ "$WIKIPEDIA_DEPLOYED" == "true" ]]; then
+              printf '\n### Wikipedia\n\nNamespace: `wikipedia`\n\n'
+              printf 'Run this locally with kubectl connected to the GKE cluster.\n\n'
+              printf '```sh\nkubectl -n wikipedia port-forward service/wikipedia-svc 8080:80\n```\n\n'
+              printf 'Keep the terminal open and visit [http://localhost:8080](http://localhost:8080/).\n'
+            fi
             printf '\n### Grafana\n\nNamespace: `monitoring`\n\n'
             printf 'Run:\n\n```sh\nkubectl port-forward --namespace monitoring svc/grafana 3000:80\n```\n\n'
             printf 'Then open [http://localhost:3000](http://localhost:3000).\n'
