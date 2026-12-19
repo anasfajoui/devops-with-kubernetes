@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/anasfajoui/devops-with-kubernetes.git
-    targetRevision: 8ef3ea885dad677b48befe9a08133ad150396404
+    targetRevision: 1015a9cc0130df6019de7fa2d36c2fbd030a42a7
     path: the_project/manifests/overlays/production
     kustomize:
       images:
