@@ -14,7 +14,7 @@ resources:
 images:
 - name: LOG/READER
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/log-output-reader
-  newTag: main-952881ae0a9eed703861aa655b6c7e469174fc35
+  newTag: main-18a51c78ec7ac6a296c2ca79e553b181b1978016
 - name: LOG/WRITER
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/log-output-writer
-  newTag: main-952881ae0a9eed703861aa655b6c7e469174fc35
+  newTag: main-18a51c78ec7ac6a296c2ca79e553b181b1978016
