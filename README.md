@@ -63,3 +63,4 @@
 - [5.2. Getting started with Istio service mesh](https://github.com/anasfajoui/devops-with-kubernetes/tree/5.2/istio/bookinfo)
 - [5.3. Log app, the Service Mesh Edition](https://github.com/anasfajoui/devops-with-kubernetes/tree/5.3/greeter)
 - [5.4. Wikipedia with init and sidecar](https://github.com/anasfajoui/devops-with-kubernetes/tree/5.4/wikipedia)
+- [5.6. Trying serverless](https://github.com/anasfajoui/devops-with-kubernetes/tree/5.6/knative)
