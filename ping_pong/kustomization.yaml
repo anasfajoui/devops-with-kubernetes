@@ -12,4 +12,4 @@ resources:
 images:
 - name: PING/PONG
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/ping-pong
-  newTag: main-492cbea20705ecb120e989ea3eceb6da9d84665f
+  newTag: main-ab3437da9c02b904160bf3e72189ad5a92551d64
