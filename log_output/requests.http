@@ -4,6 +4,6 @@
 GET {{baseUrl}}/
 Accept: text/plain
 
-### Check readiness: data from Ping Pong
+### Check readiness: local log and configuration files
 GET {{baseUrl}}/readyz
 Accept: text/plain

@@ -1,14 +1,28 @@
-apiVersion: v1
+apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
   namespace: exercises
-  name: ping-pong-svc
+  name: ping-pong
+  labels:
+    networking.knative.dev/visibility: cluster-local
 spec:
-  type: ClusterIP
-  selector:
-    app: ping-pong
-  ports:
-    - name: http
-      port: 80
-      protocol: TCP
-      targetPort: http
+  template:
+    metadata:
+      labels:
+        app: ping-pong
+    spec:
+      containers:
+        - image: PING/PONG
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: ping-pong-config
+            - secretRef:
+                name: ping-pong-db-secret
+          readinessProbe:
+            httpGet:
+              path: /readyz
+            periodSeconds: 2
+            timeoutSeconds: 5
+            failureThreshold: 3

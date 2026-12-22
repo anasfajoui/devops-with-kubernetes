@@ -5,7 +5,7 @@ GET {{baseUrl}}/pingpong
 Accept: text/plain
 
 ### Fetch the current pong count without incrementing it
-GET {{baseUrl}}/pings
+GET {{baseUrl}}/pingpong/pings
 Accept: text/plain
 
 ### Check readiness: PostgreSQL connection

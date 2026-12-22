@@ -14,9 +14,11 @@ spec:
       filters:
         - type: URLRewrite
           urlRewrite:
+            hostname: ping-pong.exercises.svc.cluster.local
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
       backendRefs:
-        - name: ping-pong-svc
+        - name: kourier-internal
+          namespace: kourier-system
           port: 80

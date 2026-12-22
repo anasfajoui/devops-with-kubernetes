@@ -5,12 +5,33 @@ namespace: exercises
 
 resources:
 - manifests/configmap.yaml
+- manifests/analysis-template.yaml
 - manifests/rollout.yaml
 - manifests/service.yaml
 - manifests/gateway.yaml
 - manifests/route.yaml
 - ../ping_pong/
 - ../greeter/
+
+# Keep the Knative host in sync with the namespace selected by the workflow.
+replacements:
+- source:
+    kind: Service
+    group: serving.knative.dev
+    name: ping-pong
+    fieldPath: metadata.namespace
+  targets:
+  - select:
+      kind: ConfigMap
+      name: log-output-config
+    fieldPaths: [data.PING_PONG_URL]
+    options: {delimiter: ".", index: 1}
+  - select:
+      kind: HTTPRoute
+      name: ping-pong-route
+    fieldPaths: [spec.rules.0.filters.0.urlRewrite.hostname]
+    options: {delimiter: ".", index: 1}
+
 images:
 - name: LOG/READER
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/log-output-reader

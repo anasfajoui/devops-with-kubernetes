@@ -5,8 +5,6 @@ resources:
 - manifests/configmap.yaml
 - manifests/postgres-service.yaml
 - manifests/postgres-statefulset.yaml
-- manifests/analysis-template.yaml
-- manifests/rollout.yaml
 - manifests/service.yaml
 - manifests/route.yaml
 images:

@@ -241,6 +241,7 @@ jobs:
           tags: ${{ env.LOG_OUTPUT_READER_IMAGE_TAG }}
 
       - name: Build and push Ping Pong image
+        id: ping_pong
         if: env.BUILD_EXERCISES == 'true'
         uses: docker/build-push-action@v7
         with:
@@ -432,6 +433,33 @@ jobs:
           kubectl apply -f "$GITHUB_WORKSPACE/istio/manifests/kiali.yaml"
           kubectl -n istio-system rollout status deployment/kiali --timeout=5m
 
+      - name: Install Knative Serving and Kourier
+        if: github.ref == 'refs/heads/main' && env.BUILD_EXERCISES == 'true'
+        working-directory: ${{ runner.temp }}
+        env:
+          KNATIVE_VERSION: "1.24.2"
+        run: |
+          serving="https://github.com/knative/serving/releases/download/knative-v$KNATIVE_VERSION"
+          kourier="https://github.com/knative-extensions/net-kourier/releases/download/knative-v$KNATIVE_VERSION"
+          curl -fsSLO --retry 3 "$serving/serving-crds.yaml"
+          kubectl apply -f serving-crds.yaml
+          kubectl wait --for=condition=Established --timeout=2m -f serving-crds.yaml
+          kubectl apply -f "$serving/serving-core.yaml"
+          kubectl -n knative-serving rollout status deployment/webhook --timeout=5m
+
+          curl -fsSLO --retry 3 "$kourier/kourier.yaml"
+          existing_type="$(kubectl -n kourier-system get service kourier --ignore-not-found -o jsonpath='{.spec.type}')"
+          if [[ "$existing_type" != "LoadBalancer" ]]; then
+            yq -i '(select(.kind == "Service" and .metadata.name == "kourier") | .spec.type) = "ClusterIP"' kourier.yaml
+          fi
+          kubectl apply -f kourier.yaml
+          kubectl -n knative-serving patch configmap config-network --type merge \
+            -p '{"data":{"ingress-class":"kourier.ingress.networking.knative.dev"}}'
+          kubectl -n knative-serving wait --for=condition=Available --timeout=5m deployment --all
+          kubectl -n kourier-system rollout status deployment/3scale-kourier-gateway --timeout=5m
+          kubectl wait --for=condition=Established --timeout=2m crd/referencegrants.gateway.networking.k8s.io
+          kubectl apply -f "$GITHUB_WORKSPACE/knative/manifests/reference-grant.yaml"
+
       - name: Check out the branch for manifest updates
         uses: actions/checkout@v6
         with:
@@ -465,6 +493,8 @@ jobs:
       - name: Update Log Output, Ping Pong and Greeter manifests
         if: env.BUILD_EXERCISES == 'true'
         working-directory: manifest-updates
+        env:
+          PING_PONG_DIGEST: ${{ steps.ping_pong.outputs.digest }}
         run: |
           (
             cd log_output
@@ -473,7 +503,8 @@ jobs:
           )
           (
             cd ping_pong
-            kustomize edit set image "PING/PONG=$PING_PONG_IMAGE_TAG"
+            # Knative can use the digest without querying the private registry for the tag.
+            kustomize edit set image "PING/PONG=${PING_PONG_IMAGE_TAG%:*}@$PING_PONG_DIGEST"
           )
           (
             cd greeter

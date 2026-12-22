@@ -8,12 +8,12 @@ const LOG_FILE_PATH = process.env.LOG_FILE_PATH || '/shared/output.log'
 const INFORMATION_FILE_PATH =
   process.env.INFORMATION_FILE_PATH || '/config/information.txt'
 const MESSAGE = process.env.MESSAGE || ''
-const PING_PONG_URL = process.env.PING_PONG_URL || 'http://ping-pong-svc:80/pings'
+const PING_PONG_URL = process.env.PING_PONG_URL || 'http://ping-pong.exercises.svc.cluster.local/pings'
 const GREETER_URL = process.env.GREETER_URL || 'http://greeter-svc:80/'
 
 const readPingPongCount = async () => {
   const response = await fetch(PING_PONG_URL, {
-    signal: AbortSignal.timeout(5_000),
+    signal: AbortSignal.timeout(30_000),
   })
 
   if (!response.ok) {
@@ -57,12 +57,12 @@ app.use(async ctx => {
 
   if (ctx.path === '/readyz') {
     try {
-      await readPingPongCount()
+      await Promise.all([fs.access(LOG_FILE_PATH), fs.access(INFORMATION_FILE_PATH)])
       ctx.status = 200
       ctx.body = 'Ready\n'
     } catch {
       ctx.status = 503
-      ctx.body = 'Ping Pong is not available\n'
+      ctx.body = 'Log Output files are not available\n'
     }
     return
   }

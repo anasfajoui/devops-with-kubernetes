@@ -1,13 +1,13 @@
 ## Log Output
 
-- The reader fetches the current pong count from the Ping Pong application's `GET /pings` endpoint through the `ping-pong-svc` K8s Service.
+- The reader fetches the counter from `http://ping-pong.exercises.svc.cluster.local/pings` on the [Ping Pong Knative Service](../ping_pong/).
 - The writer and reader containers only share their generated log through an `emptyDir` volume inside the Log Output pod.
 - The `log-output-config` ConfigMap provides `/config/information.txt` as a mounted file and `MESSAGE` as an environment variable.
 
 ### Endpoints
 
 - `GET /` returns the configured file and environment values, latest timestamped log output, and pong count fetched from the Ping Pong application.
-- `GET /readyz` returns `200` when the reader can fetch a valid counter from Ping Pong's `/pings` endpoint, or `503` if the request fails, times out or returns invalid data. This will be used mainly for K8s Readiness probe.
+- `GET /readyz` checks the local log and configuration files. The probe leaves Ping Pong idle so it can scale to zero.
 
 ### Deployment
 
@@ -27,4 +27,4 @@ Istio manages the shared Gateway for Log Output and Ping Pong. The release workf
 kubectl -n exercises get gateways.gateway.networking.k8s.io log-output-ping-pong-ingress --watch
 ```
 
-The Gateway routes `http://<GATEWAY_ADDRESS>/` to `log-output-svc` and `http://<GATEWAY_ADDRESS>/pingpong` to `ping-pong-svc`. Both Services use `ClusterIP`.
+The Gateway routes `/` to `log-output-svc` and `/pingpong` to Ping Pong through Kourier.

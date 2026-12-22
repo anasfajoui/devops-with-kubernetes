@@ -7,5 +7,5 @@ data:
   MESSAGE: "hello world"
   information.txt: |
     this text is from file
-  PING_PONG_URL: "http://ping-pong-svc:80/pings"
+  PING_PONG_URL: "http://ping-pong.exercises.svc.cluster.local/pings"
   GREETER_URL: "http://greeter-svc:80/"
