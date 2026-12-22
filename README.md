@@ -65,3 +65,4 @@
 - [5.4. Wikipedia with init and sidecar](https://github.com/anasfajoui/devops-with-kubernetes/tree/5.4/wikipedia)
 - [5.6. Trying serverless](https://github.com/anasfajoui/devops-with-kubernetes/tree/5.6/knative)
 - [5.7. Deploy to serverless](https://github.com/anasfajoui/devops-with-kubernetes/tree/5.7/ping_pong)
+- [5.8. Landscape](https://github.com/anasfajoui/devops-with-kubernetes/tree/5.8/landscape)
