@@ -8,6 +8,6 @@ resources:
 - manifests/service.yaml
 - manifests/route.yaml
 images:
-- name: PING/PONG
+- digest: sha256:976d53b98f56e229c8de76169709dc3f7bbf6ba779f532f2a7de69242c02866e
+  name: PING/PONG
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/ping-pong
-  newTag: main-b618997ec594b1ac4d745bafff5ce2cb10fc325a

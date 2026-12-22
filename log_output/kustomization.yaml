@@ -16,26 +16,32 @@ resources:
 # Keep the Knative host in sync with the namespace selected by the workflow.
 replacements:
 - source:
-    kind: Service
-    group: serving.knative.dev
-    name: ping-pong
     fieldPath: metadata.namespace
+    group: serving.knative.dev
+    kind: Service
+    name: ping-pong
   targets:
-  - select:
+  - fieldPaths:
+    - data.PING_PONG_URL
+    options:
+      delimiter: .
+      index: 1
+    select:
       kind: ConfigMap
       name: log-output-config
-    fieldPaths: [data.PING_PONG_URL]
-    options: {delimiter: ".", index: 1}
-  - select:
+  - fieldPaths:
+    - spec.rules.0.filters.0.urlRewrite.hostname
+    options:
+      delimiter: .
+      index: 1
+    select:
       kind: HTTPRoute
       name: ping-pong-route
-    fieldPaths: [spec.rules.0.filters.0.urlRewrite.hostname]
-    options: {delimiter: ".", index: 1}
 
 images:
 - name: LOG/READER
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/log-output-reader
-  newTag: main-b618997ec594b1ac4d745bafff5ce2cb10fc325a
+  newTag: main-32a4af389d9de8240e1de9d1e15b600bed9d7424
 - name: LOG/WRITER
   newName: europe-west1-docker.pkg.dev/dwk-gke-510521/dwk-repository/log-output-writer
-  newTag: main-b618997ec594b1ac4d745bafff5ce2cb10fc325a
+  newTag: main-32a4af389d9de8240e1de9d1e15b600bed9d7424
